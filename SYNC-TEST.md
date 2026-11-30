@@ -6,5 +6,6 @@ This non-sensitive note is used to check the Obsidian → Git → GitHub workflo
 - Startup pull test marker: 2026-10-18T15:49:49+00:00. This change was published while Obsidian was closed.
 - Restart verification: Obsidian retrieved the startup marker automatically after reopening.
 - Scheduled sync test edit saved through Obsidian: 2026-10-18T15:50:55.661Z. This edit is left for the normal 15-minute timer.
+- T08 policy-v2 update test: 2026-11-30T04:12:52Z (temporary, will be reverted).
 
 Return to the [learning index](README.md).
