@@ -438,7 +438,7 @@ Cancellation requested
 
 これは実際のNode.js実装を再現したものではなく、状態管理とEvent Listenerという核心だけを抜き出した学習用の実装です。
 
-重要なのは、**Controllerが処理そのものを直接停止しているのではなく、停止してほしいことをListenerへ通知している**という点です。
+### 重要なのは、**Controllerが処理そのものを直接停止しているのではなく、停止してほしいことをListenerへ通知している**という点です。
 
 ## **3.3 AxiosとAbortSignalの関係**
 
