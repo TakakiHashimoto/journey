@@ -113,6 +113,7 @@
 
 </details>
 
+![](Pasted%20image%2020261204200506.png)
 <a id="part-a"></a>
 ## A. 全体設計と開発の変遷
 
