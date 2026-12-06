@@ -243,3 +243,232 @@ legacy: LegacyErrorOptions,
 }
 ```
 
+## Authenticationのエラー
+supabaseを使用しているので、supabaseのクラス分けを使用して、より細かいauthetication errorにする
+```typescript
+import "server-only";
+import {
+isAuthApiError,
+isAuthSessionMissingError,
+isAuthRetryableFetchError,
+} from "@supabase/supabase-js";
+
+import { createClient } from "@/lib/supabase/server";
+
+import { DeadlineError, preparation } from "@/features/plaid/server/deadline";
+
+import type { ClassifiedFailure } from "@/features/plaid/server/failure";
+
+  
+
+type AuthFailureCode =
+
+| "UNAUTHENTICATED"
+
+| "AUTH_UNAVAILABLE"
+
+| "INTERNAL_ERROR";
+
+  
+
+type ClassifiedAuthFailure = ClassifiedFailure & { code: AuthFailureCode };
+
+  
+
+export class ApiAuthError extends Error {
+
+constructor(
+
+public readonly failure: ClassifiedAuthFailure,
+
+cause?: unknown,
+
+) {
+
+super("API authentication failed", { cause });
+
+  
+
+this.name = "ApiAuthError";
+
+}
+
+}
+
+  
+
+const INVALID_SESSION_CODES = new Set<string>([
+
+"bad_jwt",
+
+"session_not_found",
+
+"session_expired",
+
+"refresh_token_not_found",
+
+"user_not_found",
+
+]);
+
+  
+
+export function classifyAuthFailure(error: unknown): ClassifiedAuthFailure {
+
+// 1. No authenticated session.
+
+if (isAuthSessionMissingError(error)) {
+
+return {
+
+code: "UNAUTHENTICATED",
+
+action: "sign_in",
+
+outcome: "not_applied",
+
+};
+
+}
+
+  
+
+// 2. Temporary authentication infrastructure failure.
+
+if (
+
+isAuthRetryableFetchError(error) ||
+
+(error instanceof DeadlineError &&
+
+(error.code === "DATABASE_TIMEOUT" ||
+
+error.code === "SYNC_DEADLINE_EXCEEDED"))
+
+) {
+
+return {
+
+code: "AUTH_UNAVAILABLE",
+
+action: "retry",
+
+outcome: "not_applied",
+
+};
+
+}
+
+  
+
+// 3. Authentication API returned an error.
+
+if (isAuthApiError(error)) {
+
+const { code, status } = error;
+
+  
+
+if (code !== undefined && INVALID_SESSION_CODES.has(code)) {
+
+return {
+
+code: "UNAUTHENTICATED",
+
+action: "sign_in",
+
+outcome: "not_applied",
+
+};
+
+}
+
+  
+
+if (
+
+status === 429 ||
+
+status === 500 ||
+
+status === 502 ||
+
+status === 503 ||
+
+status === 504
+
+) {
+
+return {
+
+code: "AUTH_UNAVAILABLE",
+
+action: "retry",
+
+outcome: "not_applied",
+
+};
+
+}
+
+}
+
+  
+
+// 4. Unexpected or unsupported authentication error.
+
+return { code: "INTERNAL_ERROR", action: "none", outcome: "not_applied" };
+
+}
+
+  
+
+export async function requireApiUser() {
+
+try {
+
+return await preparation(async () => {
+
+const supabase = await createClient();
+
+  
+
+const {
+
+data: { user },
+
+error,
+
+} = await supabase.auth.getUser();
+
+  
+
+if (error) {
+
+throw error;
+
+}
+
+  
+
+if (!user) {
+
+throw new Error("Authentication returned no user");
+
+}
+
+  
+
+return { supabase, user };
+
+});
+
+} catch (error) {
+
+throw new ApiAuthError(classifyAuthFailure(error), error);
+
+}
+
+}
+```
+
