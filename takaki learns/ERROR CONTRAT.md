@@ -13,3 +13,7 @@
 | Information Hiding     | 内部情報や機密情報を隠す          |
 | Backward Compatibility | 既存Clientを壊さず変更する      |
 
+Error Contractはフロントが何がおきてるかわかるための重要な実装。
+エラーを細分化することでより何がおきてるかわかる。
+
+## 実装のしかた
