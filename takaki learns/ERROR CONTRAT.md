@@ -17,3 +17,26 @@ Error Contractはフロントが何がおきてるかわかるための重要な
 エラーを細分化することでより何がおきてるかわかる。
 
 ## 実装のしかた
+- **Custome Error Classを作成する**
+= エラーによってよりスペシフィックなエラーをさくせいすることができる
+```typescript
+export class DeadlineError extends Error {
+  public readonly code: DeadlineCode;
+
+  constructor(code: DeadlineCode) {
+    super(code);
+
+    this.code = code;
+    this.name = "DeadlineError";
+  }
+}
+```
+
+- **instanceOfによる判断**
+```typescript
+function inspectError(error: unknown) {
+  if (error instanceof DeadlineError) {
+    console.log(error.code);
+  }
+}
+```
