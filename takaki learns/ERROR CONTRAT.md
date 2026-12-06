@@ -186,3 +186,63 @@ return undefined;
 }
 ```
 
+上記で必要なエラーを分ける
+
+下記がHTTPのreturn typeを作成する
+```typescript
+import "server-only";
+import { NextResponse } from "next/server";
+import type {
+ClassifiedFailure,
+FailureCode,
+} from "@/features/plaid/server/failure";
+
+type HttpErrorDefinition = { status: number; message: string };
+type LegacyErrorOptions = {
+error: string | { message: string };
+success?: false;
+};
+
+const HTTP_ERROR_MAP: Record<FailureCode, HttpErrorDefinition> = {
+	UNAUTHENTICATED: { status: 401, message: "Please sign in to continue." },
+	AUTH_UNAVAILABLE: {
+	  status: 503,
+	  message: "Authentication is temporarily unavailable.",
+	},
+
+PROVIDER_TIMEOUT: {
+	status: 504,
+	message: "The bank data request timed out.",
+},
+
+SYNC_OUTCOME_UNCONFIRMED: {
+	status: 503,
+	message:
+	  "The sync outcome could not be confirmed. Some changes may already have been saved.",
+},
+
+INTERNAL_ERROR: { status: 500, message: "An unexpected error occurred." },
+};
+
+export function errorResponse(
+failure: ClassifiedFailure,
+legacy: LegacyErrorOptions,
+): NextResponse {
+const definition = HTTP_ERROR_MAP[failure.code];
+
+return NextResponse.json(
+{
+error: legacy.error,
+success: legacy.success,
+code: failure.code,
+message: definition.message,
+action: failure.action,
+outcome: failure.outcome,
+accountRefreshStatus: failure.accountRefreshStatus,
+transactionOutcome: failure.transactionOutcome,
+},
+{ status: definition.status },
+);
+
+}
+```
