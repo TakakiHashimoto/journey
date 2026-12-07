@@ -778,3 +778,18 @@ export const maxDuration = 60;
 | `REQUEST_DEADLINE_EXCEEDED`      | 504  | Operationに応じて再試行または状態確認  |
 | `INTERNAL_ERROR`                 | 500  | 一般的なエラーメッセージを表示          |
 
+### FrontendのAction決定
+
+FrontendはBackendから返されたError Codeだけで復旧方法を決定するわけではない。
+
+現在のOperation、HTTP Status、code、action、outcome、accountRefreshStatus、transactionOutcomeを検証し、それらを組み合わせて安全なActionを判断する。
+
+例えばretryというActionであっても、Link Token生成では新しいTokenを要求し、Transaction Synchronizationでは新しいLeaseとCursorを使用した同期処理を開始する。
+
+また、HTTP 500であってもAccount Commitが成功している場合には、DashboardをRefreshして確定済みの更新を表示する。
+
+逆にHTTP 200であっても、Sync Allの全ItemがBusyの場合は、全銀行の同期が成功したとは表示しない。
+
+Backendのactionは復旧方法を示す情報であり、Frontendが無条件にその操作を自動実行する命令ではない。
+
+BankOSでは自動Retryは行わず、ユーザーの明示的な操作によって再試行や再認証を実行する。ただし、既存の接続成功後や再認証成功後の同期Continuationは維持している。
