@@ -13,8 +13,17 @@
 | Information Hiding     | 内部情報や機密情報を隠す          |
 | Backward Compatibility | 既存Clientを壊さず変更する      |
 
-Error Contractはフロントが何がおきてるかわかるための重要な実装。
-エラーを細分化することでより何がおきてるかわかる。
+## Error Contractとは何か
+
+Error Contractとは、Serverが処理に失敗した際に、どのような情報をClientへ返し、Clientがその情報をどのように解釈するかを定義したAPI Contractである。
+BankOSでは従来、多くの異なる障害をHTTP 500と一般的なError Messageに変換していた。しかし、同じHTTP Statusでも、内部で発生した障害の原因、既に適用された変更、適切な復旧方法は異なる。
+例えばAccount Commitが成功した後にTransaction Commitが失敗した場合、同期全体は成功していないが、Accountの更新は既に適用されている。
+
+また、DatabaseがCommitした直後にResponseが失われた場合、Serverは処理が失敗したのか、成功したもののResponseだけが失われたのかを判断できない。
+そこでBankOSでは、エラー原因を表すcode、復旧方法を表すaction、処理結果を表すoutcome、および各処理の進捗情報を構造化してClientへ返す。
+
+これによってFrontendは、単にエラーを表示するだけでなく、最新データの再取得、再認証、新しい同期、結果不明の警告などを適切に実行できる。
+重要なのは、Errorの発生と処理の失敗は必ずしも同じではないということである。
 
 ## まず今回のBankOSに関して以下の状況でエラーが起こる可能性がある
 ```markdown
