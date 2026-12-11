@@ -40,6 +40,7 @@ flowchart LR
 Phase 1ではApplication Hostingのみを移行し、Database・Authentication・既存のData APIはSupabaseに残します。変更範囲を限定することで、Hostingの責任と移行時の問題に集中する狙いがあります。図は論理構成であり、AWSの具体的なサービス構成は今後決定します。
 
 # 実行したこと
+### Phase1 : Account
 1: AWS accountを作成 
 => IAM userを作成し、admin権限を付与
 2: そのIAM userでIdentity Centerにてチームメイトをinvite.
