@@ -186,10 +186,11 @@ Account Access Portal上で、BankOSInfrastructureRoleが表示されること�
 
 次にRoleを使用したConsoleへのログイン、各メンバーのアクセス権限、MFAの設定を確認する。
 
-### Phase2: MFA
+### Phase2: MFA, Budget
 自分のアカウントとIAM ユーザに対してMFAを登録
-
-### Phase3 Budget
+Budgetを設定
+=> とりあえず10ドルを設定
+### Phase3
 
 
 
