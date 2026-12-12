@@ -5,7 +5,7 @@ BankOSは、銀行取引の同期・分類、支出管理、予算管理、Subsc
 
 これまでNext.js、TypeScript、PostgreSQL、Supabase、Plaid Sandboxを利用し、Vercel上で開発・公開してきました。認証・認可、Race Conditionへの対策、Lease / Fencing、Atomic Synchronization、Financial Correctnessなど、ApplicationとDatabaseの設計・実装・検証を行ってきました。これらはAIによる実装支援・検証も活用しながら進めてきたものです。
 
-次の段階として、3人のチームでApplication HostingをAWSへ移行し、構築からデプロイ、監視、障害対応までを実践的に学ぶ計画です。非営利の学習プロジェクトで、現時点ではPlaid Sandboxを利用します。
+次の段階として、Application HostingをAWSへ移行し、構築からデプロイ、監視、障害対応までを実践的に学ぶ計画です。
 
 ## 2. Motivation
 
@@ -41,7 +41,7 @@ Phase 1ではApplication Hostingのみを移行し、Database・Authentication�
 
 # 実行したこと
 ### Phase1 : Account
-## 1. 目的
+#### 1 . 目的
 BankOSを2人で構築・運用するために、各メンバーが個別の認証情報を使用し、必要な権限で共通のAWS環境にアクセスできる仕組みを構築する。
 
 アカウントやパスワードを共有せず、Identityとアクセス権限を一元管理する。
@@ -49,7 +49,7 @@ BankOSを2人で構築・運用するために、各メンバーが個別の認�
 模索するうちに、Delegated Adminに関しては会ったほうがベストプラクティスということで、
 作成し、結果3つアカウントができた。
 
-## 2. AWS Organizations
+#### 2. AWS Organizations
 
 AWS Accountを用途別に分離し、Organizationsで一元管理する構成にした。
 
@@ -59,7 +59,7 @@ AWS Accountを用途別に分離し、Organizationsで一元管理する構成�
 |YuTaShi Identity Delegated Admin|Identity・アクセス権限の管理|
 |New Project|BankOSのインフラ構築・運用|
 
-## 3. IAM Userの作成
+#### 3. IAM Userの作成
 Identity Delegated Admin Account内に、管理用のIAM User `takaki`を作成した。
 - Console Accessを有効化
     
@@ -70,7 +70,7 @@ Identity Delegated Admin Account内に、管理用のIAM User `takaki`を作成�
 
 Root Userを日常的に使用せず、管理用IdentityからAWSの設定を行うために作成した。
 
-## 4. IAM Identity Center
+#### 4. IAM Identity Center
 
 IAM Identity Centerを使用して、チームメンバーのIdentityを一元管理する。
 
@@ -87,18 +87,16 @@ IAM Userは個別のAWS Account内で管理されるIdentityであるのに対�
 
 Groupを作成することで、メンバーごとに個別の権限を設定する必要がなくなる。
 
-## 5. IAM Roleの作成
+#### 5. IAM Roleの作成
 
 BankOSのインフラ構築用Account内に、以下のIAM Roleを作成した。
 
 Role name：`BankOSInfrastructureRole`
 
 IAM Roleは固定のユーザーではなく、許可されたIdentityが一時的に引き受けることのできる権限の集合である。
-
 IAM Roleには主に2種類のPolicyを設定する。
 
-### Trust Policy
-
+#### **Trust Policy**
 誰がRoleを引き受けることができるかを定義する。
 
 今回の設定では、Account Access Managerを信頼するようにした。
@@ -129,7 +127,7 @@ IAM Roleには主に2種類のPolicyを設定する。
 
 SourceAccountとSourceArnを指定することで、自分たちのAccount Access Managerからの要求に限定する。
 
-### Permissions Policy
+#### **Permissions Policy**
 
 Roleを引き受けたIdentityが、AWS上で何を操作できるかを定義する。
 
@@ -137,7 +135,7 @@ Roleを引き受けたIdentityが、AWS上で何を操作できるかを定義�
 AdministratorAccessを一旦付与。
 今後もっと狭めて改定するかも
 
-## 6. AWS Account Access Manager
+#### 6. AWS Account Access Manager
 
 Account Access Managerを使用して、以下の3つを紐づけた。
 
@@ -150,7 +148,7 @@ Account Access Managerを使用して、以下の3つを紐づけた。
 
 これにより、BankOS Groupに所属するメンバーが、対象Account内のIAM Roleを利用できるようになった。
 
-## 7. Authentication / Authorization Flow
+#### 7. Authentication / Authorization Flow
 
 1. メンバーがAccount Access Portalを開く。
     
@@ -167,7 +165,7 @@ Account Access Managerを使用して、以下の3つを紐づけた。
 
 長期的なAccess Keyをメンバー間で共有する必要はない。
 
-## 8. 学習したConcepts
+#### 8. 学習したConcepts
 
 |Concept|責任|
 |---|---|
@@ -187,5 +185,8 @@ Account Access Managerを使用して、以下の3つを紐づけた。
 Account Access Portal上で、BankOSInfrastructureRoleが表示されることを確認した。
 
 次にRoleを使用したConsoleへのログイン、各メンバーのアクセス権限、MFAの設定を確認する。
+
+### Phase2: MFA
+
 
 
