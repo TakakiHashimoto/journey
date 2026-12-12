@@ -191,7 +191,7 @@ Account Access Portal上で、BankOSInfrastructureRoleが表示されること�
 Budgetを設定
 => とりあえず10ドルを設定
 ### Phase3
-VPC作成、しかし、エラー出た
+- ### 1 : VPC作成、しかし、エラー出た
 ```
 1. There was an error creating your VPC You are not authorized to perform this operation. User: arn:aws:sts::054353984072:assumed-role/BankOSInfrastructureRole/049884a8-0091-70c3-1aa4-07c87025ea56 is not authorized to perform: ec2:CreateVpc on resource: arn:aws:ec2:us-east-1:054353984072:vpc/* with an explicit deny in a service control policy: arn:aws:organizations::343665659147:policy/o-y31vo5wqep/service_control_policy/p-ycc2mgcz. Go to [https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/488uqidqq3vhbbtr3kjb6ytvt](https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/488uqidqq3vhbbtr3kjb6ytvt "https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/488uqidqq3vhbbtr3kjb6ytvt") for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: 488uqidqq3vhbbtr3kjb6ytvt. Encoded authorization failure message:
     
@@ -209,6 +209,26 @@ VPC作成、しかし、エラー出た
 - subnet
    10.0.1.0/24
 
+- ### 2 : Subnet
+VPCのダッシュボードから、作成
+=> 10.0.1.0/24に設定
 
+そもそもsubnetとは、、、
+```
+VPC内を更に細かく作成し、そこにEVRやEC2を作成したりする。
+VPC内のIPアドレス範囲を分割して作る小さなネットワーク区画
+```
 
+- ### 3 : Internet Gatewayを設定
+VPCのダッシュボードから、作成。
+
+そもそもInternet Gatewayとは...
+```
+VPCとインターネットをつなぐため。
+
+```
+
+- ### 4 : routing tableを設定
+VPCのダッシュボードないから作成できる
+![](Pasted%20image%2020261212213210.png)
 
