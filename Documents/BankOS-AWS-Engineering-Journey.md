@@ -39,6 +39,39 @@ flowchart LR
 
 Phase 1ではApplication Hostingのみを移行し、Database・Authentication・既存のData APIはSupabaseに残します。変更範囲を限定することで、Hostingの責任と移行時の問題に集中する狙いがあります。図は論理構成であり、AWSの具体的なサービス構成は今後決定します。
 
+# 簡単に学習
+AWSの簡易的な構造
+![](Pasted%20image%2020261213134535.png)
+
+- ### **AWS アカウントとは**
+AWSリソースの所有、請求、権限管理、セキュリティ分離の境界
+Account AでEC2を作成しても、Account BのユーザーがデフォルトでそのEC2を操作できるわけではない
+**AWS Accountによって、リソースの所有関係とアクセス権限を分離できる。**
+- ### AWS Organizations
+複数のAccountを一つの組織として管理するAWS Organizations
+![](Pasted%20image%2020261213134941.png)
+
+### IAMとは何か
+IAMは、AWSリソースへのアクセスを制御する仕組み
+例えば、チームメンバーがEC2を削除しようとしたとします。
+AWSは、そのリクエストに対して以下のことを判断する必要があります。
+- 誰がリクエストを送信したのか。
+- その人物はEC2を削除する権限を持っているのか。
+- 組織としてその操作を許可しているのか。
+
+### IAM Roleとは何なのか
+Roleは、特定の人物やプログラムが一時的に利用できる権限を持ったIdentityです。
+今回、あなたとチームメンバーは個別のユーザーとしてログインしますが、同じ`BankOSInfrastructureRole`を使用します。
+![](Pasted%20image%2020261213135259.png)
+
+
+
+
+
+
+
+
+
 # 実行したこと
 ### Phase1 : Account
 #### 1 . 目的
