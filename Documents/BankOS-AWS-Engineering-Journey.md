@@ -110,10 +110,68 @@ Web ServerにはHTTPS通信を許可したいですが、不必要なポート�
 ![](Pasted%20image%2020261213153106.png)
 
 
+EC2を構築する際に登場する用語
+
+| Concept       | 何なのか                    |
+| ------------- | ----------------------- |
+| AMI           | OSなどを含む起動用イメージ          |
+| Instance Type | CPU・Memoryなどの構成         |
+| EBS           | 仮想的なBlock Storage       |
+| ENI           | 仮想ネットワークインターフェース        |
+| SSH           | リモートからOSを操作するための通信プロトコル |
+| EC2           | これらを利用して起動する仮想マシン       |
+
+### ECSとFargateとは何か
+ECSはコンテナの運用を管理するサービス
+ECS + Fargateでは、自分でLinux Serverを構築・管理する代わりに、Applicationを実行するためのContainer Imageと実行条件をAWSに渡す。
+
+|コンポーネント|責任|
+|---|---|
+|Docker Image|アプリケーションと実行環境をパッケージ化|
+|ECR|Imageを保存するRegistry|
+|Task Definition|CPU、Memory、Image、Portなどの実行設定|
+|Task|実際に動いているコンテナの実行単位|
+|ECS Service|Taskを指定された数だけ維持する|
+|Fargate|Taskを実行するコンピューティング環境|
 
 
+## BankOSの通信を最初から最後まで追う
 
+![](Pasted%20image%2020261213154124.png)
 
+例えば、ユーザーがBankOSのDashboardを開くとします。
+1. **DNS Resolution — Route 53**
+    
+    ブラウザ側のDNS ResolverがBankOSのドメイン名を解決し、接続先のIPアドレスを取得する。
+    
+2. **TCP / TLS Connection**
+    
+    ブラウザがALBに対してTCP接続とTLS Handshakeを行い、HTTPS通信を確立する。
+    
+3. **Internet Gateway / VPC**
+    
+    AWSのネットワーク基盤を経由して、Public Subnet内のALBへ通信が到達する。
+    
+4. **Application Load Balancer**
+    
+    正常なECS Taskを選択し、そのTaskのPrivate IPとPort 3000にHTTP Requestを転送する。
+    
+5. **Security Group / ENI**
+    
+    Taskへの通信が許可されているかを判断する。許可されていればTaskのネットワークインターフェースにデータが届く。
+    
+6. **Node.js / Next.js**
+    
+    Next.jsがHTTP Requestを受け取り、BankOSのApplication Logicを実行する。
+    
+7. **Supabase**
+    
+    必要に応じてSupabaseにHTTPS Requestを送信し、認証やデータ取得を行う。
+    
+8. **HTTP Response**
+    
+    Next.jsがResponseを生成し、ALBを経由してユーザーのブラウザに返す。
+    
 
 
 
@@ -124,7 +182,7 @@ BankOSを2人で構築・運用するために、各メンバーが個別の認�
 
 アカウントやパスワードを共有せず、Identityとアクセス権限を一元管理する。
 
-模索するうちに、Delegated Adminに関しては会ったほうがベストプラクティスということで、
+模索するうちに、Delegated Adminに関してはあったほうがベストプラクティスということで、
 作成し、結果3つアカウントができた。
 
 #### 2. AWS Organizations
