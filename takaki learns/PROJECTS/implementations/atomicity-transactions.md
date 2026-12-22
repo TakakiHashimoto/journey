@@ -13,5 +13,10 @@ takakihashimoto@takakihashimoto-IdeaPad-Slim-3-14ABR8:pts/5-> /data » Projects 
 
 ### 2. Once inside the postgres=# , create db and table for this project.
 ```sql
-	CREATE DATABASE atomicity-transaction
+	CREATE DATABASE atomicity-transaction;
+	CREATE TABLE accounts ( id SERIAL PRIMARY KEY, account_name TEXT NOT NULL UNIQUE, balance INT NOT NULL DEFAU
+LT 0 CHECK(balance > 0));
 ```
+
+### 3. Implement
+A のアカウント
