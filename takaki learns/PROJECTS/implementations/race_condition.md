@@ -35,10 +35,22 @@ INSERT INTO reservations (seat_id, name) VALUES (1, 'A') RETURNING id;
 Aのほうが最初なので、remaining > 0が成立し、UPDATEが成功する。
 その後にreservationにも記録し、成功。
 
-AのUPDATEが終わったので、Bが書き込もうとするがAの後なので、
+AのUPDATEが終わりコミットしたら、Bが書き込もうとするがAの後なので、
 remaining > 0が成り立たず、UPDATEしない
 
 よって、整合性が保たれる
+
+UPDATEとINSERTの間にはupdateされたものを確認して条件分岐する必要がある。でないと
+UPDATEしなかったBも普通にINSERT分を実行するので、UPDATEされなかったらを書く
+```go
+if updatedRows == 0 {
+    // ROLLBACKして満席を返す
+    return
+}
+
+// 更新に成功した場合のみ予約を作成する
+```
+
 
 **KEYはUPDATEの中に全部一つで、WHERE id = 1 AND remainig > 0を入れること。**
 - ロック → 同じ行への競合する更新を順番に処理する。
@@ -47,3 +59,33 @@ remaining > 0が成り立たず、UPDATEしない
 この2つを組み合わせることで、今回の二重予約を防いでいる。
 
 
+
+### SELECTでもロックできる
+
+`FOR UPDATE` を使うとロックできる
+```sql
+BEGIN;
+
+SELECT remaining
+FROM seats
+WHERE id = 1
+FOR UPDATE;
+```
+
+
+
+
+### leaseの仕組み
+一時的に仮予約的な状態にする。
+
+例えば、本来の映画館の席予約システムでは、
+1. 席を選ぶ
+2. 個人情報を入力
+3. クレジットカード情報
+4. 決済
+5. 認証
+6. 予約確定
+
+のように時間のかかるもの。
+
+その間に他の人に取られたらたまったもんじゃないので、
