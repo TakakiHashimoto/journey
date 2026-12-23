@@ -90,10 +90,11 @@ FOR UPDATE;
 
 その間に他の人に取られたらたまったもんじゃないので、仮に取り押さえておく
 
+### leaseの基本的な考え方
 
-|id|remaining|held_by|hold_until|hold_version|
-|--:|--:|---|---|--:|
-|1|1|NULL|NULL|0|
+|  id | remaining | held_by | hold_until | hold_version |
+| --: | --------: | ------- | ---------- | -----------: |
+|   1 |         1 | NULL    | NULL       |            0 |
 
 #### 18:00 — User Aが座席を選択
 User Aに10分間のLeaseを与える
@@ -133,12 +134,10 @@ HTTP/1.1 409 Conflict
 
 Bは10分間ロック待ちする必要がありません。
 
-## 18:10 — User AのLeaseが失効
-
+#### 18:10 — User AのLeaseが失効
 User Aは決済せずにブラウザを閉じてしまいました。
 
-## 18:12 — User Bが再度アクセス
-
+#### 18:12 — User Bが再度アクセス
 ```
 現在時刻       18:12
 仮確保期限     18:10
@@ -150,4 +149,25 @@ User Aは決済せずにブラウザを閉じてしまいました。
 |--:|--:|---|---|--:|
 |1|1|B|18:22|2|
 
-これがLeaseの基本的な内部動作です。
+
+### 実際の実装
+```sql
+UPDATE seats
+SET
+    held_by = 'A',
+    hold_until = clock_timestamp() + INTERVAL '10 minutes',
+    hold_version = hold_version + 1
+WHERE id = 1
+AND remaining = 1
+AND (
+    hold_until IS NULL
+    OR hold_until <= clock_timestamp()
+)
+RETURNING id, held_by, hold_until, hold_version;
+```
+
+意味は、席が空いていて、IDがマッチしていて、誰にもholdされていないもしくは期限が切れていたら
+lease取得 ( = holdして、hold期限設ける)
+
+
+
