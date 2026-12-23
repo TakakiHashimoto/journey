@@ -19,4 +19,22 @@ LT 0 CHECK(balance > 0));
 ```
 
 ### 3. Implement
-A のアカウント
+A のアカウントから引く、Bへ追加するを一つのtransactionで実行する
+```sql
+BEGIN;
+
+-- Step 1: Deduct 300 from A
+UPDATE accounts
+SET balance = balance - 300
+WHERE account_name = 'A';
+
+-- Step 3: Deposit 300 into B
+UPDATE accounts
+SET balance = balance + 300
+WHERE account_name = 'B';
+
+-- Step 4: Finalize the transaction
+
+COMMIT;
+```
+
