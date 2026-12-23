@@ -15,3 +15,35 @@ Aがまず、残数を確認し、残り席1を確認
 
 結果として、二人が同じ席を予約してしまう辞退になる。
 
+### 防ぐ方法
+防ぐ方法は、leaseでの仮予約とかがあるが、今回は
+DBのrowをロックして、Aが処理を開始していたらBはそれを終わるまで待機するという構造。
+
+### 実際にどうやるか
+
+postgresのUPDATEは自動的にロックする。
+なので、
+```sql
+BEGIN; 
+SELECT remaining FROM seats WHERE id = 1;
+UPDATE seats SET remaining = remaining - 1 WHERE id = 1 AND remaining > 0 RETURNING id;
+INSERT INTO reservations (seat_id, name) VALUES (1, 'A') RETURNING id;
+```
+
+最初のSELECTの段階では、AもBもremainingは１を読み込む。
+次のUPDATEで自動的にロックがかかるので、AがUPDATEしている最中はBは待機するしかない。
+Aのほうが最初なので、remaining > 0が成立し、UPDATEが成功する。
+その後にreservationにも記録し、成功。
+
+AのUPDATEが終わったので、Bが書き込もうとするがAの後なので、
+remaining > 0が成り立たず、UPDATEしない
+
+よって、整合性が保たれる
+
+**KEYはUPDATEの中に全部一つで、WHERE id = 1 AND remainig > 0を入れること。**
+- ロック → 同じ行への競合する更新を順番に処理する。
+- WHERE条件 → 更新する資格がまだあるかを判定する。
+
+この2つを組み合わせることで、今回の二重予約を防いでいる。
+
+
