@@ -641,7 +641,135 @@ break
 
 ### Implemetation
 ```go
-
+// receive notification ->
+// search the account
+// hold the one with newer version
+  
+// GOは基本的にvalueをfunc入れないといけない
+//　値を渡すときは、ポインタを渡して値が渡るようにする
+// mapに関しては参照先を参照しているので、mapを直接入れてももとの参照先に値が変わるので大丈夫
+  
+package main
+  
+import (
+"database/sql"
+"fmt"
+"log"
+"time"
+  
+_ "github.com/jackc/pgx/v5/stdlib"
+)
+  
+type AccountSnapshot struct {
+AccountID string
+Version int
+Balance int
+}
+  
+func fetchLatestSnapshots() ([]AccountSnapshot, error) {
+return []AccountSnapshot{
+{AccountID: "A", Version: 10, Balance: 200},
+{AccountID: "B", Version: 2, Balance: 800},
+}, nil
+}
+  
+func applySnapshot(
+db *sql.DB,
+notification AccountSnapshot,
+) (bool, error) {
+query := `
+INSERT INTO accounts (account_id, version, balance)
+VALUES ($1, $2, $3)
+ON CONFLICT (account_id)
+DO UPDATE SET
+version = EXCLUDED.version,
+balance = EXCLUDED.balance
+WHERE EXCLUDED.version > accounts.version
+`
+  
+res, err := db.Exec(query, notification.AccountID, notification.Version, notification.Balance)
+  
+if err != nil {
+return false, err
+}
+  
+count, err := res.RowsAffected()
+if err != nil {
+return false, err
+}
+  
+if count == 0 {
+return false, nil
+}
+  
+return true, nil
+  
+}
+  
+func reconcile(db *sql.DB) error {
+  
+// Step 1: Fetch the latest snapshots from the bank
+accounts, err := fetchLatestSnapshots()
+  
+// Step 2: Handle errors
+if err != nil {
+return err
+}
+  
+// Step 3: Loop through the snapshots
+for _, account := range accounts {
+// Step 4: Apply each snapshot to the database
+updated, err := applySnapshot(db, account)
+// Step 5: Handle errors
+if err != nil {
+return err
+}
+  
+fmt.Printf(
+"Account: %s, Version: %d, Updated: %t\n",
+account.AccountID,
+account.Version,
+updated,
+)
+}
+  
+return nil
+}
+  
+func main() {
+  
+db, err := sql.Open("pgx", "")
+if err != nil {
+log.Fatal(err)
+}
+  
+defer db.Close()
+  
+err = db.Ping()
+if err != nil {
+log.Println("Failed to connect to database:", err)
+return
+}
+  
+fmt.Println("Successfully connected to PostgreSQL")
+  
+ticker := time.NewTicker(5 * time.Second)
+defer ticker.Stop()
+  
+for range ticker.C {
+fmt.Println("Starting reconciliation...")
+  
+err := reconcile(db)
+  
+if err != nil {
+log.Println("Reconciliation failed:", err)
+continue
+}
+  
+fmt.Println("Reconciliation completed")
+}
+  
+}
 ```
 
 ## Day 19
