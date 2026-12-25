@@ -419,6 +419,207 @@
 
 **記録**　実施日 ＿＿＿　つまずいた点 ＿＿＿　次に試すこと ＿＿＿
 
+```go
+package main
+  
+import (
+"database/sql"
+"errors"
+"fmt"
+"log"
+"os"
+  
+_ "github.com/jackc/pgx/v5/stdlib"
+)
+  
+// get the latest cursor from the db
+// loop
+// fetch transactions based on the cursor
+// ############ BEGIN TRANSACTION ############
+  
+// loop through transactions in this page
+// INSERT each transaction
+  
+// UPDATE cursor
+  
+// ############ COMMIT #######################
+  
+// if has_more is false, finish
+  
+// move to the next cursor
+  
+type Transaction struct {
+ID string
+Merchant string
+Amount int
+}
+  
+type Page struct {
+Transactions []Transaction
+NextCursor string
+HasMore bool
+}
+  
+// 疑似fetch
+func fetchTransactions(cursor string) (Page, error) {
+switch cursor {
+case "C0":
+return Page{
+Transactions: []Transaction{
+{
+ID: "A",
+Merchant: "Starbucks",
+Amount: -500,
+},
+{
+ID: "B",
+Merchant: "Amazon",
+Amount: -3000,
+},
+},
+NextCursor: "C1",
+HasMore: true,
+}, nil
+  
+case "C1":
+  
+return Page{
+Transactions: []Transaction{
+{
+ID: "C",
+Merchant: "7-Eleven",
+Amount: -800,
+},
+},
+NextCursor: "C2",
+HasMore: false,
+}, nil
+  
+case "C2":
+  
+return Page{
+Transactions: []Transaction{},
+NextCursor: "C2",
+HasMore: false,
+}, nil
+  
+default:
+  
+return Page{}, errors.New("Invalid cursor")
+}
+}
+  
+func getLatestCursor(db *sql.DB) (string, error) {
+// define the variable
+var cursor string
+  
+// Scan()によってSQLの結果をGoの変数に書き込み
+err := db.QueryRow("SELECT cursor FROM sync_state WHERE id = 1").Scan(&cursor)
+  
+if err != nil {
+return "", err
+}
+  
+return cursor, nil
+  
+}
+  
+func savePage(db *sql.DB, page Page) error {
+// Begin transaction
+tx, err := db.Begin()
+  
+if err != nil {
+return err
+}
+  
+// Defer rollback
+defer tx.Rollback()
+  
+// Loop through transactions
+for _, item := range page.Transactions {
+// INSERT transaction
+_, err := tx.Exec("INSERT INTO transactions (id, merchant, amount) VALUES ($1, $2, $3)", item.ID, item.Merchant, item.Amount)
+  
+if err != nil {
+return err
+}
+}
+  
+// UPDATE cursor
+result, err := tx.Exec("UPDATE sync_state SET cursor = $1 WHERE id = 1", page.NextCursor)
+  
+if err != nil {
+return err
+}
+  
+rows, err := result.RowsAffected()
+  
+if err != nil {
+return err
+}
+  
+if rows != 1 {
+return errors.New("Failed to update cursor")
+}
+  
+// COMMIT
+return tx.Commit()
+}
+  
+func main() {
+// setting up db and connecting to my local db
+databaseURL := os.Getenv("DATABASE_URL")
+  
+if databaseURL == "" {
+log.Println("DATABASE_URL is not set")
+return
+}
+  
+db, err := sql.Open("pgx", databaseURL)
+  
+if err != nil {
+log.Fatal(err)
+}
+  
+defer db.Close()
+  
+err = db.Ping()
+  
+if err != nil {
+log.Println(err)
+return
+}
+  
+// get the latest cursor
+cursor, err := getLatestCursor(db)
+  
+if err != nil {
+fmt.Println(err)
+return
+}
+  
+for {
+page, err := fetchTransactions(cursor)
+  
+if err != nil {
+fmt.Println(err)
+return
+}
+  
+err = savePage(db, page)
+if err != nil {
+log.Println(err)
+return
+}
+  
+cursor = page.NextCursor
+if !page.HasMore {
+break
+}
+  
+}
+}
+```
 ## Day 18
 
 ### 遅れて届く口座残高
