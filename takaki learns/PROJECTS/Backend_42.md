@@ -791,6 +791,28 @@ fmt.Println("Reconciliation completed")
 
 **記録**　実施日 ＿＿＿　つまずいた点 ＿＿＿　次に試すこと ＿＿＿
 
+```sql
+# 1. インデックス追加前後の比較
+
+|比較項目|インデックスなし（主キーのみ）|user_idインデックス|
+|---|--:|--:|
+|Scan Method|Seq Scan|Bitmap Heap Scan|
+|インデックス検索|なし|Bitmap Index Scan|
+|Filterで除外された行数|99,000|表示なし|
+|Scan出力行数|1,000|1,000|
+|Sort入力行数|1,000|1,000|
+|Sort Method|top-N heapsort|top-N heapsort|
+|Sort Memory|26KB|26KB|
+|Shared Hit|541|541|
+|Shared Read|0|3|
+|ブロックアクセス合計|541|544|
+|推定Total Cost（Limit）|1817.93|600.99|
+|Planning Time|0.072ms|0.227ms|
+|**Execution Time**|**7.996ms**|**4.136ms**|
+```
+![](Pasted%20image%2020261227212156.png)
+
+![](Pasted%20image%2020261227212225.png)
 ## Day 20
 
 ### 有効期限付きの価格表
