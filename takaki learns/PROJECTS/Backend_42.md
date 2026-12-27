@@ -772,7 +772,7 @@ fmt.Println("Reconciliation completed")
 }
 ```
 
-## Day 19
+## Day 19 ✅
 
 ### 遅い取引検索の診断
 
@@ -827,20 +827,20 @@ ON transactions (
 **3つのカラムを組み合わせたキーを持つ、1つのB-treeを作成する**
 
 
-|比較項目|主キーのみ|単一インデックス|複合インデックス|
-|---|--:|--:|--:|
-|Scan Method|Seq Scan|Bitmap Heap Scan|Index Scan|
-|Scan出力行数|1,000|1,000|**20**|
-|Filterによる除外|99,000|なし|**なし**|
-|Sort入力行数|1,000|1,000|**0**|
-|Sort Method|top-N heapsort|top-N heapsort|**なし**|
-|Sort Memory|26KB|26KB|**不要**|
-|Shared Hit|541|541|23|
-|Shared Read|0|3|0|
-|ブロックアクセス数|541|544|**23**|
-|推定Total Cost（Limit）|1817.93|600.99|**42.51**|
-|Planning Time|0.072ms|0.227ms|0.099ms|
-|**Execution Time**|**7.996ms**|**4.136ms**|**0.189ms**|
+| 比較項目                |          主キーのみ |         単一インデックス |    複合インデックス |
+| ------------------- | -------------: | ---------------: | ----------: |
+| Scan Method         |       Seq Scan | Bitmap Heap Scan |  Index Scan |
+| Scan出力行数            |          1,000 |            1,000 |      **20** |
+| Filterによる除外         |         99,000 |               なし |      **なし** |
+| Sort入力行数            |          1,000 |            1,000 |       **0** |
+| Sort Method         | top-N heapsort |   top-N heapsort |      **なし** |
+| Sort Memory         |           26KB |             26KB |      **不要** |
+| Shared Hit          |            541 |              541 |          23 |
+| Shared Read         |              0 |                3 |           0 |
+| ブロックアクセス数           |            541 |              544 |      **23** |
+| 推定Total Cost（Limit） |        1817.93 |           600.99 |   **42.51** |
+| Planning Time       |        0.072ms |          0.227ms |     0.099ms |
+| **Execution Time**  |    **7.996ms** |      **4.136ms** | **0.189ms** |
 
 
 
