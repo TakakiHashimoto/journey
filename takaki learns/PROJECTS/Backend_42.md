@@ -91,7 +91,7 @@
 13. Eventual Consistency　[Day 18](#day-18)
 14. Circuit Breaker　[Day 37](#day-37)
 15. Distributed Locking　[Day 24](#day-24)
-16. Transactions & ACID　[Day 15](#day-15) / [Day 16](#day-16) / [Day 17](#day-17)
+16. ✅ Transactions & ACID　[Day 15](#day-15) / [Day 16](#day-16) / [Day 17](#day-17) 
 17. Observability　[Day 14](#day-14) / [Day 28](#day-28)
 18. CDN & Edge Caching　[Day 32](#day-32)
 19. Backpressure & Load Shedding　[Day 38](#day-38) / [Day 39](#day-39)
