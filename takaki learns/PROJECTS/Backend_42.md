@@ -845,7 +845,7 @@ ON transactions (
 
 
 
-## Day 20
+## Day 20 ✅
 
 ### 有効期限付きの価格表
 
@@ -863,6 +863,72 @@ ON transactions (
 **説明できるか**　TTLを長くすると何が減り、どの利用者が困るか。
 
 **記録**　実施日 ＿＿＿　つまずいた点 ＿＿＿　次に試すこと ＿＿＿
+
+```go
+package main
+  
+import "fmt"
+  
+// Databaseの代わり
+var products = map[string]int{
+"apple": 100,
+"banana": 200,
+"orange": 300,
+}
+  
+// Databaseへの問い合わせ回数
+var fetchCount int
+  
+const TTL = 10
+  
+type CacheEntry struct {
+Price int
+FetchedAt int
+}
+  
+var cache = make(map[string]CacheEntry)
+  
+// Databaseから価格を取得する
+func fetchPrice(productID string) (int, bool) {
+fetchCount++
+price, exist := products[productID]
+  
+return price, exist
+}
+  
+// 利用者が価格を取得する
+func getPrice(productID string, now int) (int, bool) {
+// fetch cache
+product, ok := cache[productID]
+  
+if !ok || now-product.FetchedAt >= TTL {
+// if not exists in cache, fetch from db
+price, exist := fetchPrice(productID)
+if !exist {
+return price, exist
+}
+cache[productID] = CacheEntry{Price: price, FetchedAt: now}
+return price, exist
+  
+}
+  
+return product.Price, ok
+  
+}
+  
+// キャッシュを無効化する
+func invalidate(productID string) {
+delete(cache, productID)
+}
+  
+func main() {
+fmt.Println(getPrice("apple", 0))
+fmt.Println(getPrice("apple", 9))
+fmt.Println(getPrice("apple", 10))
+  
+fmt.Println("Fetch count:", fetchCount)
+}
+```
 
 ## Day 21
 
