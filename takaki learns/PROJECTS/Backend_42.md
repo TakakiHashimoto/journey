@@ -949,7 +949,7 @@ fmt.Println("Fetch count:", fetchCount)
 
 **記録**　実施日 ＿＿＿　つまずいた点 ＿＿＿　次に試すこと ＿＿＿
 
-## Day 22
+## Day 22 ✅
 
 ### 復習通知の対象抽出
 
