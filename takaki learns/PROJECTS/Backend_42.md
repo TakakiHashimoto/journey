@@ -968,7 +968,7 @@ fmt.Println("Fetch count:", fetchCount)
 
 **記録**　実施日 ＿＿＿　つまずいた点 ＿＿＿　次に試すこと ＿＿＿
 
-## Day 23
+## Day 23 ✅
 
 ### 小さな配送ジョブキュー
 
@@ -986,6 +986,122 @@ fmt.Println("Fetch count:", fetchCount)
 **説明できるか**　受付成功と配送成功はどのタイミングで利用者に伝えられるか。
 
 **記録**　実施日 ＿＿＿　つまずいた点 ＿＿＿　次に試すこと ＿＿＿
+
+```go
+package main
+  
+import (
+"errors"
+"fmt"
+)
+  
+type JobStatus string
+  
+const (
+Pending JobStatus = "pending"
+Processing JobStatus = "processing"
+Succeeded JobStatus = "succeeded"
+Failed JobStatus = "failed"
+)
+  
+type Job struct {
+ID int
+Destination string
+Status JobStatus
+}
+  
+var jobs []Job
+var nextID = 1
+var sendCount int
+  
+// Jobを登録する
+func enqueue(destination string) int {
+// 1. Jobを作成
+job := Job{
+ID: nextID,
+Destination: destination,
+Status: "pending",
+}
+// 2. jobsに追加
+jobs = append(jobs, job)
+// 3. 次のIDを準備
+nextID++
+// 4. 登録したJobのIDを返す
+  
+return job.ID
+}
+  
+// 外部メールサーバーの代わり
+func send(destination string, success bool) error {
+sendCount++
+  
+fmt.Println("Sending to:", destination)
+  
+if !success {
+return errors.New("delivery failed")
+}
+  
+return nil
+}
+  
+// 待機中の最古のJobを1件処理する
+func processNext(success bool) {
+// 1. pendingのJobを探す
+for i := range jobs {
+if jobs[i].Status != Pending {
+continue
+}
+  
+jobs[i].Status = Processing
+err := send(jobs[i].Destination, success)
+  
+if err != nil {
+jobs[i].Status = Failed
+return
+  
+}
+  
+jobs[i].Status = Succeeded
+return
+}
+  
+}
+  
+// 状態確認用
+func printJobs() {
+fmt.Println("==========")
+  
+for _, job := range jobs {
+fmt.Printf(
+"ID: %d, Destination: %s, Status: %s\n",
+job.ID,
+job.Destination,
+job.Status,
+)
+}
+  
+fmt.Println("Send Count:", sendCount)
+fmt.Println("==========")
+}
+  
+func main() {
+idA := enqueue("A")
+idB := enqueue("B")
+  
+fmt.Println("Accepted:", idA, idB)
+  
+printJobs()
+  
+processNext(true)
+printJobs()
+  
+processNext(false)
+printJobs()
+  
+processNext(true)
+printJobs()
+}
+```
 
 ## Day 24
 
